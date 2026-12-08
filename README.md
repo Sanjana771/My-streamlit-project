@@ -4,119 +4,102 @@
 **Vidyavardhaka College of Engineering (VVCE), Mysuru**  
 *Autonomous Institute, Affiliated to VTU, Belagavi | Approved by AICTE | Accredited by NBA & NAAC 'A' Grade*
 
----
-
-## 👥 Mini-Project Team Members
-- **Sanjana B R** — USN: `4VV25CI414`
-- **Namith N** — USN: `4VV25CI409`
-- **Rohith S** — USN: `4VV25CI412`
+Live Demo: https://my-app-project-hhzxv3u6h99zgqzlkzd9so.streamlit.app/
 
 ---
 
-## 📖 Project Overview
-Campus placements are critical milestones for engineering undergraduates. However, most students prepare without knowing how their current competencies align with actual recruiter requirements. 
+## Project Overview
+Campus placements are one of the most important milestones for engineering undergraduates, yet students often prepare without knowing how their current skills compare against real industry job requirements. Manual resume reviews by faculty mentors and the placement cell are also time-consuming.
 
-**AI-Powered Placement Readiness & Skill Gap Analyzer** is a web application that:
-1. Automatically reads and parses student resumes in **PDF**, **DOCX**, or **TXT** formats.
-2. Extracts technical skills using NLP and standardizes them using an **ESCO / O\*NET** taxonomy.
-3. Compares student profiles against real-world job postings from **Naukri** and **LinkedIn** datasets stored in SQLite.
-4. Computes similarity scores using **TF-IDF Term Weighting** and **Cosine Similarity**.
-5. Employs trained Machine Learning models (**Logistic Regression**, **Decision Tree**, and **Random Forest**) to predict overall placement readiness.
-6. Clearly visualizes **matched skills** and **skill gaps** (missing requirements).
-7. Recommends an ordered, personalized **step-by-step learning roadmap** with free resources and mini-project ideas.
-8. Provides the **VVCE Placement Cell** with batch-level analytics to detect department-wide skill deficiencies.
+**AI-Powered Placement Readiness & Skill Gap Analyzer** automates resume screening, skill gap detection, ATS quality auditing, job matching, placement tier prediction, and learning roadmap generation in one interactive Streamlit web application.
 
 ---
 
-## 🏗️ System Architecture & Workflow
-
-```mermaid
-flowchart TD
-    A[Student Resume PDF/DOCX] --> B[Data Preprocessing & Text Cleaning]
-    B --> C[NLP Skill Extraction & ESCO/O*NET Normalization]
-    D[Naukri & LinkedIn Job Dataset SQLite] --> E[Job Requirements & Skills Extraction]
-    C --> F[TF-IDF Vector Space Model & Cosine Similarity]
-    E --> F
-    F --> G[Skill Gap Analysis: Matched vs Missing Skills]
-    F --> H[Placement Readiness ML Predictor Logistic Regression / Random Forest]
-    G --> I[Personalized Step-by-Step Learning Roadmap]
-    G --> J[Best Matching Job Recommendations]
-    H --> K[Interactive Streamlit Dashboard & Batch Analytics]
-    I --> K
-    J --> K
-```
+## Key Features
+1. **Multi-Format Resume Parsing:** Extracts text and candidate contact metadata from **PDF**, **DOCX**, and **TXT** resumes, with clear error handling for empty, invalid, or scanned files.
+2. **NLP Skill Extraction & ESCO/O\*NET Taxonomy:** Standardizes skill aliases (e.g., `Python3` -> `Python`, `sklearn` -> `Scikit-learn`) across 6 technical domains and prevents single-letter false positives.
+3. **Hybrid Job Matching (Overlap + TF-IDF + LSA):** Ranks 18 industry roles from Naukri/LinkedIn datasets stored in SQLite (`jobs.db`) using skill overlap, TF-IDF cosine similarity, and lightweight LSA (`TruncatedSVD`) semantic matching.
+4. **Binary & Multi-Tier ML Readiness Prediction:** Uses Scikit-learn Pipelines (`LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier`) plus a Multi-Tier Company Classifier predicting eligibility across **Tier-1 Dream (>10 LPA)**, **Tier-2 Core (6–10 LPA)**, and **Tier-3 Service (3.5–5 LPA)** roles using academics, skills, aptitude, and coding scores.
+5. **ATS Resume Optimizer:** Scores resumes (0–100) on contact info, essential sections, strong action verbs, quantifiable metrics, and word length, with concrete improvement suggestions.
+6. **Multi-Branch Support:** Supports **CSE (AI & ML)**, **CSE**, **ISE**, and **ECE** tracks with tailored role filtering.
+7. **Personalized Learning Roadmap:** Orders missing skills from foundational to advanced with topics, free resources, estimated study hours, and portfolio mini-projects.
+8. **Placement Cell Batch Analytics:** Allows faculty and placement officers to inspect batch-wide skill deficits via demo batches or uploaded student CSVs and export filtered reports.
 
 ---
 
-## 🛠️ Technology Stack
-- **Backend & Core Logic:** Python 3.12
-- **Web Interface:** Streamlit
-- **Machine Learning:** Scikit-learn (`LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier`)
-- **Natural Language Processing:** NLTK, TF-IDF Vectorizer, RegEx phrase parsing
-- **Document Parsing:** `pdfplumber`, `python-docx`
-- **Database:** SQLite3 (`database/jobs.db`) & CSV backup
-- **Data Visualizations:** Plotly Express, Plotly Graph Objects, Matplotlib
+## Tech Stack
+- **Language:** Python 3.12
+- **Frontend:** Streamlit (`streamlit==1.32.0`), Custom CSS, Plotly (`plotly==5.22.0`)
+- **NLP & Matching:** Scikit-learn `TfidfVectorizer`, `TruncatedSVD` (LSA), `cosine_similarity`, RegEx + ESCO/O\*NET dictionary
+- **Machine Learning:** Scikit-learn (`LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier`, `StandardScaler`)
+- **Document Parsing:** `pdfplumber==0.11.10`, `python-docx==1.2.0`
+- **Database & Data:** SQLite3 (`database/jobs.db`), CSV (`database/jobs_dataset.csv`), Pandas, NumPy
 
 ---
 
-## 📁 Repository Directory Structure
-
-```
+## Project Structure
+```text
 placement-readiness-analyzer/
-├── app.py                           # Main Streamlit web application
-├── run.bat                          # Double-click launcher for Windows
-├── requirements.txt                 # Project dependencies
-├── test_system.py                   # Automated end-to-end verification test suite
-├── README.md                        # Project documentation
-├── REVIEW_2_PRESENTATION_GUIDE.md    # Mini-Project Review-2 presentation & viva guide
+├── app.py                         # Main Streamlit web application
+├── requirements.txt               # Pinned dependencies for Streamlit Cloud
+├── test_system.py                 # Automated end-to-end verification tests
+├── run.bat                        # Windows one-click launcher
+├── README.md                      # Project overview and setup guide
 ├── database/
-│   ├── db_setup.py                  # Database initialization and seeding script
-│   ├── jobs.db                      # SQLite database of Naukri & LinkedIn jobs
-│   └── jobs_dataset.csv             # CSV backup copy of job listings
+│   ├── db_setup.py                # SQLite schema, seeding, and CRUD helpers
+│   ├── jobs.db                    # SQLite job postings database
+│   └── jobs_dataset.csv           # CSV backup of job postings
 ├── models/
-│   ├── train_readiness_model.py     # ML model training & evaluation pipeline
-│   ├── readiness_model.pkl          # Serialized production ML model & scaler
-│   └── model_metrics.json           # Accuracy, Precision, Recall, F1, Confusion Matrix
+│   ├── train_readiness_model.py   # Binary & Multi-Tier ML training pipeline
+│   ├── readiness_model.pkl        # Serialized ML models
+│   └── model_metrics.json         # Evaluation metrics & confusion matrices
 ├── modules/
-│   ├── resume_parser.py             # PDF, DOCX, and TXT parsing engine
-│   ├── nlp_extractor.py             # NLP cleaning and tokenization
-│   ├── skill_taxonomy.py            # ESCO / O*NET standardization dictionary
-│   ├── matcher.py                   # TF-IDF & Cosine Similarity matching engine
-│   ├── roadmap_generator.py         # Step-by-step personalized learning roadmap generator
-│   └── batch_analyzer.py            # Batch analytics for VVCE placement cell
-└── data/
-    ├── sample_resumes/              # Preloaded student profiles for 1-click Review-2 demo
-    │   ├── sanjana_ml_resume.txt
-    │   ├── namith_data_analyst_resume.txt
-    │   └── rohith_software_dev_resume.txt
-    └── placement_training_data.csv  # 1200+ sample placement training records
+│   ├── resume_parser.py           # PDF/DOCX/TXT extraction & metadata parser
+│   ├── skill_taxonomy.py          # ESCO/O*NET skill mapping & branch filters
+│   ├── nlp_extractor.py           # Text cleaning & standardized skill extraction
+│   ├── matcher.py                 # Skill overlap, TF-IDF & LSA matching engine
+│   ├── ats_analyzer.py            # ATS score & bullet-point audit
+│   ├── roadmap_generator.py       # Step-by-step upskilling roadmap builder
+│   └── batch_analyzer.py          # Batch CSV loader & placement cell analytics
+├── data/
+│   ├── placement_training_data.csv
+│   └── sample_resumes/
+└── docs/
+    ├── module_explanation.md      # Simple explanation of every file/module
+    ├── demo_script.md             # 5-minute Final Review demonstration script
+    ├── viva_questions.md          # 15 likely viva questions with short answers
+    └── contribution.md            # Individual contribution template
 ```
 
 ---
 
-## 🚀 How to Run the Application
+## Setup & How to Run Locally
 
-### Method 1: One-Click Windows Launcher
-Simply double-click the **`run.bat`** file inside the project directory.
+### 1. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
 
-### Method 2: Command Line (PowerShell / Command Prompt)
-Navigate to the directory and run:
+### 2. Initialize Database & Train ML Models (Optional — Pre-built & Auto-Recovers)
+```bash
+python database/db_setup.py
+python models/train_readiness_model.py
+```
+
+### 3. Run the Streamlit Application
 ```bash
 streamlit run app.py
 ```
-Then open your browser at `http://localhost:8501`.
+*(On Windows with Anaconda, you can also double-click `run.bat` or run `"C:\ProgramData\anaconda3\python.exe" -m streamlit run app.py`.)*
 
----
-
-## 🧪 Running the Automated Verification Tests
-To run the automated test suite verifying all 7 modules:
+### 4. Run Automated Tests
 ```bash
 python test_system.py
 ```
 
 ---
 
-## 🌍 UN Sustainable Development Goals (SDG) Alignment
-- **SDG 4: Quality Education** — Identifies student learning deficits and offers targeted self-paced learning paths.
-- **SDG 8: Decent Work and Economic Growth** — Empowers engineering graduates to qualify for competitive high-skill tech employment.
-- **SDG 9: Industry, Innovation and Infrastructure** — Demonstrates practical deployment of NLP and Machine Learning for academic administration.
+## Team Members (5th Semester CSE - AI & ML, VVCE)
+- **Sanjana B R** (`4VV25CI414`)
+- **Namith N** (`4VV25CI409`)
+- **Rohith S** (`4VV25CI412`)

@@ -1,74 +1,130 @@
 """
-End-to-End System Test Script
-Verifies that all components: parser, NLP extractor, taxonomy, database,
-TF-IDF matcher, ML model, roadmap generator, and batch analyzer execute flawlessly.
+End-to-End System Verification Test Suite
+Verifies resume parsing (including error cases), NLP skill extraction, database CRUD,
+TF-IDF + LSA matching, binary & multi-tier ML prediction, ATS analyzer, roadmap, and batch analytics.
 """
 
+import io
 import os
-import sys
 import pickle
+import pandas as pd
+
 
 def run_tests():
-    print("==================================================")
-    print("🧪 RUNNING SYSTEM VERIFICATION TESTS")
-    print("==================================================")
+    print("=" * 60)
+    print("RUNNING END-TO-END SYSTEM VERIFICATION TESTS")
+    print("=" * 60)
 
-    # 1. Test database
-    from database.db_setup import get_all_jobs, get_job_roles_list
+    # 1. Database test
+    from database.db_setup import get_all_jobs, get_job_roles_list, add_job, delete_job
+
     jobs_df = get_all_jobs()
-    print(f"✅ Job Database: Loaded {len(jobs_df)} jobs across {len(get_job_roles_list())} distinct roles.")
+    assert len(jobs_df) >= 18, f"Expected >=18 jobs, got {len(jobs_df)}"
+    print(f"[PASS] Job Database: Loaded {len(jobs_df)} jobs across {len(get_job_roles_list())} roles.")
 
-    # 2. Test Resume Parsing & Metadata
-    from modules.resume_parser import extract_text_from_file, extract_candidate_metadata
-    sample_resume_path = os.path.join(os.path.dirname(__file__), "data", "sample_resumes", "sanjana_ml_resume.txt")
-    with open(sample_resume_path, "r", encoding="utf-8") as f:
-        text = f.read()
+    # Test validation & CRUD
+    ok_empty, _ = add_job("", "TestCo", "0-1", "BLR", "Python", "Desc", "Machine Learning", "Naukri")
+    assert not ok_empty, "Empty job title should be rejected."
+    ok_add, _ = add_job("Test ML Intern", "TestCo", "0-1", "BLR", "Python, SQL", "Test desc", "Machine Learning", "Naukri")
+    assert ok_add, "Valid job insert failed."
+    refreshed = get_all_jobs()
+    test_id = int(refreshed[refreshed["job_title"] == "Test ML Intern"].iloc[-1]["id"])
+    ok_del, _ = delete_job(test_id)
+    assert ok_del, "Job deletion failed."
+    print("[PASS] Job Database CRUD & validation verified.")
+
+    # 2. Resume parsing & error handling test
+    from modules.resume_parser import safe_extract_text, extract_candidate_metadata
+
+    sample_path = os.path.join(os.path.dirname(__file__), "data", "sample_resumes", "sanjana_ml_resume.txt")
+    with open(sample_path, "rb") as f:
+        text, err = safe_extract_text(f, "sanjana_ml_resume.txt")
+    assert err == "" and len(text) > 100
     meta = extract_candidate_metadata(text)
-    print(f"✅ Resume Parsing & Metadata: Extracted candidate name '{meta['name']}', email '{meta['email']}'.")
+    assert meta["email"] == "sanjana.aiml@vvce.ac.in"
 
-    # 3. Test NLP Skill Extraction & Taxonomy
+    bad_text, bad_err = safe_extract_text(io.BytesIO(b"fake"), "resume.doc")
+    assert bad_text == "" and "not supported" in bad_err.lower()
+
+    empty_text, empty_err = safe_extract_text(io.BytesIO(b""), "empty.txt")
+    assert empty_text == "" and "empty" in empty_err.lower()
+    print("[PASS] Resume Parser & invalid/empty file guards verified.")
+
+    # 3. NLP Skill Extraction & false-positive check
     from modules.nlp_extractor import extract_skills_from_text, group_skills_by_category
+
     skills = extract_skills_from_text(text)
+    assert "Python" in skills and "Machine Learning" in skills
+    fp_skills = extract_skills_from_text("Grade c student working in r & d division")
+    assert "C" not in fp_skills and "R" not in fp_skills, f"False positive found: {fp_skills}"
     categorized = group_skills_by_category(skills)
-    print(f"✅ NLP Skill Extraction: Identified {len(skills)} skills: {skills[:6]}...")
-    print(f"✅ Skill Categories: {list(categorized.keys())}")
+    assert len(categorized) >= 3
+    print(f"[PASS] NLP Extractor: {len(skills)} standardized skills extracted; single-letter false-positive check passed.")
 
-    # 4. Test TF-IDF Matcher & Job Ranking
-    from modules.matcher import calculate_overall_match, rank_jobs
-    target_job = jobs_df.iloc[0].to_dict()
-    match = calculate_overall_match(text, skills, target_job)
-    print(f"✅ Matcher: Match with '{target_job['job_title']}': Overall {match['overall_match_percentage']}% (Matched: {len(match['matched_skills'])}, Missing: {len(match['missing_skills'])})")
+    # 4. Matcher (Overlap + TF-IDF + LSA)
+    from modules.matcher import rank_jobs
 
-    ranked = rank_jobs(text, skills, jobs_df)
-    print(f"✅ Job Ranking: Top ranked job is '{ranked[0]['job_title']}' at {ranked[0]['company']} with {ranked[0]['overall_match_percentage']}% match.")
+    ranked = rank_jobs(text, skills, get_all_jobs())
+    assert len(ranked) >= 18
+    assert 0.0 <= ranked[0]["overall_match_percentage"] <= 100.0
+    print(f"[PASS] Matcher (TF-IDF + LSA): Top job '{ranked[0]['job_title']}' ({ranked[0]['overall_match_percentage']}%).")
 
-    # 5. Test ML Model
+    # 5. ATS Analyzer
+    from modules.ats_analyzer import analyze_ats_resume
+
+    ats = analyze_ats_resume(text, skills, meta)
+    assert 0 <= ats["ats_score"] <= 100 and ats["word_count"] > 50
+    print(f"[PASS] ATS Analyzer: Score {ats['ats_score']}/100 ({ats['word_count']} words).")
+
+    # 6. Binary & Multi-Tier ML Models (zero warnings with DataFrame input)
+    from models.train_readiness_model import FEATURE_COLS
+
     model_path = os.path.join(os.path.dirname(__file__), "models", "readiness_model.pkl")
     with open(model_path, "rb") as f:
         payload = pickle.load(f)
-    model = payload["best_model"]
-    scaler = payload["scaler"]
-    import numpy as np
-    sample_input = np.array([[match["overall_match_percentage"], match["tfidf_similarity_percentage"], 8.5, 3, 1, len(skills), 2]])
-    if payload["best_model_name"] == "Logistic Regression":
-        sample_input = scaler.transform(sample_input)
-    prob = model.predict_proba(sample_input)[0][1]
-    print(f"✅ ML Model ({payload['best_model_name']}): Placement Readiness Probability = {prob*100:.1f}%")
 
-    # 6. Test Roadmap Generator
+    sample_df = pd.DataFrame(
+        [
+            {
+                "skill_match_pct": ranked[0]["overall_match_percentage"],
+                "tfidf_sim_pct": ranked[0]["tfidf_similarity_percentage"],
+                "cgpa": 8.6,
+                "projects_count": 3,
+                "internships_count": 1,
+                "total_skills_count": len(skills),
+                "certifications_count": 2,
+                "aptitude_score": 80.0,
+                "coding_score": 78.0,
+            }
+        ]
+    )[FEATURE_COLS]
+
+    prob = float(payload["best_model"].predict_proba(sample_df)[0][1])
+    tier = int(payload["tier_model"].predict(sample_df)[0])
+    print(f"[PASS] ML Models: Binary Readiness = {prob*100:.1f}%, Tier = {payload['tier_labels'][tier]}.")
+
+    # 7. Roadmap Generator
     from modules.roadmap_generator import generate_learning_roadmap
-    roadmap = generate_learning_roadmap(match["missing_skills"], target_job["job_title"])
-    print(f"✅ Roadmap Generator: Created {len(roadmap)} learning milestone steps.")
 
-    # 7. Test Batch Analyzer
-    from modules.batch_analyzer import generate_sample_batch_data, compute_batch_statistics
-    batch_df = generate_sample_batch_data(30)
+    roadmap = generate_learning_roadmap(ranked[0]["missing_skills"], ranked[0]["job_title"])
+    print(f"[PASS] Roadmap Generator: Built {len(roadmap)} ordered learning steps.")
+
+    # 8. Batch Analyzer & CSV Validation
+    from modules.batch_analyzer import generate_sample_batch_data, compute_batch_statistics, validate_and_load_batch_csv
+
+    batch_df = generate_sample_batch_data(30, branch="CSE (AI & ML)")
     stats = compute_batch_statistics(batch_df)
-    print(f"✅ Batch Analyzer: Analyzed {stats['total_students']} students. Batch Average Readiness = {stats['average_readiness']}%.")
+    assert stats["total_students"] == 30
 
-    print("==================================================")
-    print("🎉 ALL TESTS PASSED SUCCESSFULLY! 100% OPERATIONAL")
-    print("==================================================")
+    csv_buf = io.StringIO("Name,Skills\nAsha,Python, SQL, Git\n")
+    loaded_df, csv_err = validate_and_load_batch_csv(csv_buf)
+    assert csv_err == "" and len(loaded_df) == 1
+    print(f"[PASS] Batch Analyzer & CSV upload validation: Avg Readiness = {stats['average_readiness']}%.")
+
+    print("=" * 60)
+    print("ALL VERIFICATION TESTS PASSED!")
+    print("=" * 60)
+
 
 if __name__ == "__main__":
     run_tests()

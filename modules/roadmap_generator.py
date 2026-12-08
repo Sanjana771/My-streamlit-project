@@ -1,190 +1,467 @@
 """
 Personalized Roadmap Generator Module
-Synthesizes a structured step-by-step learning path tailored to the student's missing skills
-and chosen target role, including practical portfolio projects and interview preparation tips.
+Synthesizes an ordered step-by-step learning path tailored to a student's missing skills,
+including core topics, free resources, estimated hours, and hands-on portfolio projects.
 """
 
 from typing import List, Dict, Any
 
-# Curated repository of skill roadmaps, resources, and project recommendations
-SKILL_ROADMAP_DATA = {
+SKILL_ROADMAP_DATA: Dict[str, Dict[str, Any]] = {
+    "Python": {
+        "stage": "Core Programming Foundations",
+        "priority": 1,
+        "topics": ["Data Types & Comprehensions", "OOP & Decorators", "File Handling & Modules", "Virtual Environments"],
+        "recommended_resource": "Official Python Tutorial / CS50P",
+        "project": "Build a CLI expense tracker and CSV analyzer with unit tests",
+        "estimated_hours": 15,
+    },
+    "Java": {
+        "stage": "Core Programming Foundations",
+        "priority": 1,
+        "topics": ["OOP & Collections Framework", "Exception Handling", "Multithreading", "Java 8 Streams & Lambdas"],
+        "recommended_resource": "Java Programming MOOC (University of Helsinki)",
+        "project": "Design an automated Library Management backend using Java Collections",
+        "estimated_hours": 20,
+    },
+    "C++": {
+        "stage": "Core Programming Foundations",
+        "priority": 1,
+        "topics": ["Pointers & Memory Management", "STL (Vectors, Maps, Sets)", "OOP & Templates", "Competitive Coding"],
+        "recommended_resource": "learncpp.com / TakeUForward C++ STL Guide",
+        "project": "Implement custom LRU Cache and Graph Pathfinding algorithms in C++",
+        "estimated_hours": 18,
+    },
+    "C": {
+        "stage": "Low-Level Systems Foundation",
+        "priority": 1,
+        "topics": ["Pointers & Dynamic Memory", "Structs & Bitwise Operations", "File I/O", "Hardware Register Control"],
+        "recommended_resource": "Beej's Guide to C Programming",
+        "project": "Write a lightweight command-line shell or memory allocator in C",
+        "estimated_hours": 16,
+    },
     "Pandas": {
         "stage": "Data Wrangling & Manipulation",
         "priority": 1,
         "topics": ["Series & DataFrames", "Data Cleaning & Imputation", "GroupBy & Aggregations", "Merging & Joins"],
         "recommended_resource": "Kaggle Pandas Micro-Course / Official Docs",
         "project": "Build an Automated Exploratory Data Analysis (EDA) tool for campus placement data",
-        "estimated_hours": 10
+        "estimated_hours": 10,
     },
     "NumPy": {
         "stage": "Numerical Computing Foundations",
         "priority": 1,
         "topics": ["N-d Arrays", "Vectorization & Broadcasting", "Linear Algebra operations", "Random sampling"],
         "recommended_resource": "NumPy Quickstart Tutorial",
-        "project": "Implement Matrix Factorization and basic neural network layers from scratch using pure NumPy",
-        "estimated_hours": 8
+        "project": "Implement Matrix Factorization and basic neural network layers from scratch using NumPy",
+        "estimated_hours": 8,
     },
-    "Scikit-learn": {
-        "stage": "Applied Machine Learning",
-        "priority": 2,
-        "topics": ["Pipelines & Transformers", "Classification & Regression", "Cross-Validation & Hyperparameter Tuning", "Model Evaluation Metrics"],
-        "recommended_resource": "Scikit-Learn Official User Guide / Hands-On ML (Geron)",
-        "project": "Student Placement Prediction model with Streamlit UI and Confusion Matrix visualization",
-        "estimated_hours": 15
-    },
-    "Machine Learning": {
-        "stage": "Core ML Algorithms",
-        "priority": 2,
-        "topics": ["Supervised Learning (Regression, Trees, Ensemble)", "Unsupervised Learning (K-Means, PCA)", "Bias-Variance Tradeoff", "Feature Engineering"],
-        "recommended_resource": "Andrew Ng Machine Learning Specialization (Coursera / Stanford)",
-        "project": "End-to-End Customer Churn or Real Estate Price Predictor with deployment",
-        "estimated_hours": 25
-    },
-    "Deep Learning": {
-        "stage": "Neural Networks & Representation Learning",
-        "priority": 3,
-        "topics": ["Multi-Layer Perceptrons", "Backpropagation & Optimizers", "CNNs for Image Classification", "RNNs/LSTMs for Sequences"],
-        "recommended_resource": "DeepLearning.AI Specialization / Fast.ai Practical Deep Learning",
-        "project": "Medical Disease / Chest X-ray classification using Transfer Learning (ResNet / MobileNet)",
-        "estimated_hours": 30
-    },
-    "PyTorch": {
-        "stage": "Deep Learning Frameworks",
-        "priority": 3,
-        "topics": ["Tensors & Autograd", "Custom nn.Module & Datasets", "Training loops & GPU acceleration", "Torchvision models"],
-        "recommended_resource": "PyTorch 60-Minute Blitz & Official Tutorials",
-        "project": "Custom Vision Classifier with PyTorch Lightning and model export to ONNX",
-        "estimated_hours": 20
-    },
-    "TensorFlow": {
-        "stage": "Deep Learning Frameworks",
-        "priority": 3,
-        "topics": ["Keras Sequential & Functional APIs", "TensorFlow Data Pipelines (tf.data)", "Callbacks & TensorBoard", "TF Serving"],
-        "recommended_resource": "TensorFlow in Practice Specialization",
-        "project": "Image classification and real-time webcam inference using TF.js / TFLite",
-        "estimated_hours": 20
-    },
-    "Natural Language Processing": {
-        "stage": "Language Intelligence",
-        "priority": 3,
-        "topics": ["Text Preprocessing & Regex", "TF-IDF & Word Embeddings (Word2Vec)", "Sequence tagging & NER", "Transformer Attention"],
-        "recommended_resource": "Hugging Face NLP Course / Stanford CS224N",
-        "project": "Automated Resume Screening and Skill Matching Engine with Semantic Search",
-        "estimated_hours": 25
-    },
-    "Large Language Models": {
-        "stage": "Generative AI & LLMs",
-        "priority": 4,
-        "topics": ["Prompt Engineering", "RAG (Retrieval Augmented Generation)", "Vector Databases (Chroma/FAISS)", "LangChain / LlamaIndex"],
-        "recommended_resource": "DeepLearning.AI Short Courses on LLMs & LangChain",
-        "project": "Build an intelligent Q&A Chatbot over College Syllabus PDFs using RAG & Ollama/Gemini",
-        "estimated_hours": 20
-    },
-    "Computer Vision": {
-        "stage": "Visual Perception Systems",
-        "priority": 3,
-        "topics": ["Image Processing with OpenCV", "Object Detection (YOLO)", "Face Recognition", "Image Segmentation"],
-        "recommended_resource": "PyImageSearch / OpenCV Tutorials",
-        "project": "Automated Classroom Attendance System using Real-Time Face Recognition",
-        "estimated_hours": 22
+    "Statistics": {
+        "stage": "Quantitative & Data Foundations",
+        "priority": 1,
+        "topics": ["Descriptive Statistics & Distributions", "Probability & Bayes Theorem", "Hypothesis Testing (p-value, t-test)", "A/B Testing"],
+        "recommended_resource": "StatQuest with Josh Starmer / Khan Academy Statistics",
+        "project": "Run statistical A/B hypothesis testing on simulated e-commerce conversion logs",
+        "estimated_hours": 14,
     },
     "SQL": {
         "stage": "Database Querying & Management",
         "priority": 1,
-        "topics": ["Complex Joins & Subqueries", "Window Functions (RANK, DENSE_RANK, LEAD, LAG)", "Indexing & Query Optimization", "Stored Procedures"],
+        "topics": ["Complex Joins & Subqueries", "Window Functions (RANK, LEAD, LAG)", "Indexing & Query Optimization", "CTEs"],
         "recommended_resource": "Mode Analytics SQL Tutorial / LeetCode SQL 50",
-        "project": "Design and optimize a College Placement Portal relational schema in PostgreSQL/MySQL",
-        "estimated_hours": 15
+        "project": "Design and optimize a College Placement Portal relational schema in PostgreSQL/SQLite",
+        "estimated_hours": 15,
     },
-    "Power BI": {
-        "stage": "Business Intelligence & Reporting",
-        "priority": 2,
-        "topics": ["Power Query & Data Cleaning", "DAX Formulas & Measures", "Interactive Dashboards", "Data Modeling (Star Schema)"],
-        "recommended_resource": "Microsoft Learn Power BI Data Analyst Path",
-        "project": "Interactive Executive Dashboard tracking VVCE Placement Statistics by Company and Branch",
-        "estimated_hours": 12
-    },
-    "Tableau": {
-        "stage": "Visual Analytics",
-        "priority": 2,
-        "topics": ["Calculated Fields & LOD Expressions", "Dual Axis Charts & Heatmaps", "Dashboard Actions & Stories", "Publishing to Tableau Public"],
-        "recommended_resource": "Tableau Free Training Videos",
-        "project": "Global Tech Hiring Trends and Salary Benchmarking Visual Dashboard",
-        "estimated_hours": 12
-    },
-    "React.js": {
-        "stage": "Modern Frontend Engineering",
-        "priority": 2,
-        "topics": ["Components & Props", "Hooks (useState, useEffect, useMemo)", "State Management (Redux/Context)", "API Integration"],
-        "recommended_resource": "React.dev Official Interactive Docs",
-        "project": "Full-Featured Student Job Board with filtering, bookmarks, and application tracking",
-        "estimated_hours": 20
-    },
-    "Node.js": {
-        "stage": "Backend Engineering",
-        "priority": 2,
-        "topics": ["Event Loop & Async I/O", "Express.js REST APIs", "Middleware & JWT Authentication", "Database Integration (Mongoose/Prisma)"],
-        "recommended_resource": "Node.js & Express by FreeCodeCamp",
-        "project": "Secure Student Authentication & Placement Application Management API",
-        "estimated_hours": 18
-    },
-    "Docker": {
-        "stage": "DevOps & Containerization",
-        "priority": 3,
-        "topics": ["Dockerfile syntax & Multi-Stage Builds", "Docker Compose for Multi-Container Apps", "Networking & Volumes", "Pushing to Docker Hub"],
-        "recommended_resource": "Docker for Beginners (TechWorld with Nana)",
-        "project": "Containerize full-stack ML application (Streamlit + FastAPI + SQLite) with Docker Compose",
-        "estimated_hours": 10
-    },
-    "AWS": {
-        "stage": "Cloud Infrastructure",
-        "priority": 3,
-        "topics": ["EC2 & S3 Basics", "AWS Lambda & API Gateway", "IAM Roles & Security Groups", "Deploying ML Models on Cloud"],
-        "recommended_resource": "AWS Cloud Practitioner Essentials",
-        "project": "Deploy an automated resume scoring serverless API with AWS Lambda & S3",
-        "estimated_hours": 15
+    "DBMS": {
+        "stage": "Core CS & Data Architecture",
+        "priority": 1,
+        "topics": ["ER Diagrams & Normalization (1NF-BCNF)", "ACID Properties & Transactions", "Concurrency Control", "B+ Tree Indexing"],
+        "recommended_resource": "Gate Smashers DBMS / GeeksforGeeks DBMS Notes",
+        "project": "Build a normalized university examination & transcript SQL database",
+        "estimated_hours": 12,
     },
     "Data Structures & Algorithms": {
         "stage": "Core CS & Placement Problem Solving",
         "priority": 1,
-        "topics": ["Arrays, Strings & Two Pointers", "Hashing, Linked Lists, Stacks & Queues", "Trees & Graphs (BFS/DFS)", "Dynamic Programming"],
+        "topics": ["Arrays, Strings & Two Pointers", "Hashing, Stacks, Queues & Linked Lists", "Trees & Graphs (BFS/DFS)", "Dynamic Programming"],
         "recommended_resource": "Striver's SDE Sheet / NeetCode 150 / LeetCode",
-        "project": "Solve and document top 100 campus placement interview coding questions on GitHub",
-        "estimated_hours": 40
-    }
+        "project": "Solve and document top 100 campus placement coding questions with complexity notes on GitHub",
+        "estimated_hours": 40,
+    },
+    "Object-Oriented Programming": {
+        "stage": "Software Design Principles",
+        "priority": 1,
+        "topics": ["Encapsulation, Inheritance, Polymorphism", "Abstraction & Interfaces", "SOLID Principles", "Design Patterns"],
+        "recommended_resource": "Refactoring.Guru Design Patterns",
+        "project": "Architect a modular Parking Lot or Elevator Controller system using SOLID principles",
+        "estimated_hours": 12,
+    },
+    "Git": {
+        "stage": "Developer Workflow & Collaboration",
+        "priority": 1,
+        "topics": ["Commit, Branch & Merge", "Rebasing & Conflict Resolution", "Pull Requests", "GitHub Actions Basics"],
+        "recommended_resource": "Atlassian Git Tutorial / Learn Git Branching",
+        "project": "Maintain clean feature branches, PRs, and semantic commits for your mini-project",
+        "estimated_hours": 6,
+    },
+    "Scikit-learn": {
+        "stage": "Applied Machine Learning",
+        "priority": 2,
+        "topics": ["Pipelines & ColumnTransformer", "Classification & Regression", "Cross-Validation & GridSearch", "Evaluation Metrics"],
+        "recommended_resource": "Scikit-Learn Official User Guide",
+        "project": "Student Placement Prediction model with Streamlit UI and Confusion Matrix visualization",
+        "estimated_hours": 15,
+    },
+    "Machine Learning": {
+        "stage": "Core ML Algorithms",
+        "priority": 2,
+        "topics": ["Supervised Learning (Trees, SVM, Ensembles)", "Unsupervised Learning (K-Means, PCA)", "Bias-Variance Tradeoff", "Feature Engineering"],
+        "recommended_resource": "Andrew Ng Machine Learning Specialization (Coursera)",
+        "project": "End-to-End Customer Churn or House Price Predictor with deployed web interface",
+        "estimated_hours": 25,
+    },
+    "Power BI": {
+        "stage": "Business Intelligence & Reporting",
+        "priority": 2,
+        "topics": ["Power Query & Data Cleaning", "DAX Formulas & Measures", "Interactive Dashboards", "Star Schema Modeling"],
+        "recommended_resource": "Microsoft Learn Power BI Data Analyst Path",
+        "project": "Interactive Executive Dashboard tracking VVCE Placement Statistics by Company and Branch",
+        "estimated_hours": 12,
+    },
+    "Tableau": {
+        "stage": "Visual Analytics",
+        "priority": 2,
+        "topics": ["Calculated Fields & LOD Expressions", "Heatmaps & Dual Axis Charts", "Dashboard Actions", "Tableau Public"],
+        "recommended_resource": "Tableau Free Training Videos",
+        "project": "Global Tech Hiring Trends and Salary Benchmarking Visual Dashboard",
+        "estimated_hours": 12,
+    },
+    "Microsoft Excel": {
+        "stage": "Spreadsheet Analytics",
+        "priority": 2,
+        "topics": ["XLOOKUP / VLOOKUP & INDEX-MATCH", "Pivot Tables & Pivot Charts", "Conditional Formatting", "Power Query"],
+        "recommended_resource": "ExcelIsFun / Microsoft 365 Excel Training",
+        "project": "Automated Student Attendance and Placement Shortlisting Workbook",
+        "estimated_hours": 8,
+    },
+    "Data Analysis": {
+        "stage": "Exploratory Data Analytics",
+        "priority": 2,
+        "topics": ["Outlier & Missing Value Handling", "Correlation & Feature Distributions", "Cohort Analysis", "Storytelling with Data"],
+        "recommended_resource": "Kaggle Data Cleaning & EDA Courses",
+        "project": "Analyze Kaggle Job Market dataset to publish top 10 hiring insights",
+        "estimated_hours": 12,
+    },
+    "Data Visualization": {
+        "stage": "Visual Communication",
+        "priority": 2,
+        "topics": ["Choosing Right Chart Types", "Matplotlib & Seaborn", "Interactive Plotly Dashboards", "Color & Accessibility"],
+        "recommended_resource": "Plotly Python Open Source Graphing Docs",
+        "project": "Build an interactive COVID/Placement analytics dashboard in Plotly + Streamlit",
+        "estimated_hours": 10,
+    },
+    "Flask": {
+        "stage": "Python Web & ML Serving",
+        "priority": 2,
+        "topics": ["Routing & Blueprints", "Jinja2 Templates", "REST JSON Endpoints", "Serving ML Pickle Models"],
+        "recommended_resource": "Flask Mega-Tutorial (Miguel Grinberg)",
+        "project": "Wrap your ML Readiness Predictor behind a Flask REST API endpoint",
+        "estimated_hours": 12,
+    },
+    "Django": {
+        "stage": "Full-Featured Python Backend",
+        "priority": 2,
+        "topics": ["MVT Architecture", "Django ORM & Migrations", "Authentication & Admin Panel", "Django REST Framework"],
+        "recommended_resource": "Django Official Polls Tutorial",
+        "project": "Build a Campus Placement Drive Portal with recruiter & student dashboards",
+        "estimated_hours": 18,
+    },
+    "FastAPI": {
+        "stage": "High-Performance API Engineering",
+        "priority": 2,
+        "topics": ["Pydantic Data Validation", "Async Endpoints", "Auto Swagger/OpenAPI Docs", "Model Inference APIs"],
+        "recommended_resource": "FastAPI Official Tutorial",
+        "project": "Deploy a sub-50ms Resume Skill Extractor microservice using FastAPI",
+        "estimated_hours": 10,
+    },
+    "RESTful APIs": {
+        "stage": "Backend Integration & Contracts",
+        "priority": 2,
+        "topics": ["HTTP Methods & Status Codes", "JSON Payloads & Pagination", "JWT Authentication", "Testing with Postman"],
+        "recommended_resource": "RESTfulAPI.net & Postman Student Expert",
+        "project": "Design and test a documented CRUD API for student job applications",
+        "estimated_hours": 10,
+    },
+    "Spring Boot": {
+        "stage": "Enterprise Java Backend",
+        "priority": 2,
+        "topics": ["Dependency Injection & IoC", "Spring Web REST Controllers", "Spring Data JPA & MySQL", "Spring Security"],
+        "recommended_resource": "Spring.io Guides / Java Brains",
+        "project": "Build an Employee/Student Placement microservice with Spring Boot & MySQL",
+        "estimated_hours": 22,
+    },
+    "React.js": {
+        "stage": "Modern Frontend Engineering",
+        "priority": 2,
+        "topics": ["Components & Props", "Hooks (useState, useEffect, useMemo)", "State Management", "REST API Integration"],
+        "recommended_resource": "React.dev Official Interactive Docs",
+        "project": "Full-Featured Student Job Board with search filters and saved jobs",
+        "estimated_hours": 20,
+    },
+    "TypeScript": {
+        "stage": "Type-Safe Web Development",
+        "priority": 2,
+        "topics": ["Interfaces & Type Aliases", "Generics & Utility Types", "Strict Null Checks", "React + TypeScript"],
+        "recommended_resource": "TypeScript Handbook (typescriptlang.org)",
+        "project": "Migrate a JavaScript frontend dashboard to strict TypeScript",
+        "estimated_hours": 10,
+    },
+    "Node.js": {
+        "stage": "JavaScript Backend Engineering",
+        "priority": 2,
+        "topics": ["Event Loop & Async/Await", "Express.js Routing", "Middleware & JWT Auth", "MongoDB / SQL Drivers"],
+        "recommended_resource": "Node.js & Express FreeCodeCamp Course",
+        "project": "Secure Student Authentication & Placement Tracking API",
+        "estimated_hours": 18,
+    },
+    "Linux": {
+        "stage": "Systems & Server Operations",
+        "priority": 2,
+        "topics": ["File Permissions & Processes", "Shell Navigation & grep/awk", "SSH & Networking Tools", "Systemd Services"],
+        "recommended_resource": "Linux Journey (linuxjourney.com)",
+        "project": "Automate log parsing and backup cron scripts on Ubuntu/WSL",
+        "estimated_hours": 10,
+    },
+    "Operating Systems": {
+        "stage": "Core CS Fundamentals",
+        "priority": 2,
+        "topics": ["Process Scheduling & Threads", "Deadlocks & Synchronization", "Virtual Memory & Paging", "File Systems"],
+        "recommended_resource": "OSTEP (Operating Systems: Three Easy Pieces)",
+        "project": "Simulate CPU scheduling algorithms (FCFS, SJF, Round Robin) in Python/C++",
+        "estimated_hours": 14,
+    },
+    "Computer Networks": {
+        "stage": "Core CS & Networking",
+        "priority": 2,
+        "topics": ["OSI & TCP/IP Layers", "HTTP/HTTPS & DNS", "TCP Handshake & Routing", "Socket Programming"],
+        "recommended_resource": "Computer Networking: A Top-Down Approach / Neso Academy",
+        "project": "Build a multi-client TCP chat application using Python/Java sockets",
+        "estimated_hours": 14,
+    },
+    "System Design": {
+        "stage": "Scalable Software Architecture",
+        "priority": 3,
+        "topics": ["Load Balancing & Caching (Redis)", "SQL vs NoSQL Sharding", "Message Queues", "Rate Limiting"],
+        "recommended_resource": "System Design Primer (GitHub)",
+        "project": "Write an architecture document designing a URL shortener or campus placement portal",
+        "estimated_hours": 16,
+    },
+    "Deep Learning": {
+        "stage": "Neural Networks & Representation Learning",
+        "priority": 3,
+        "topics": ["MLPs & Backpropagation", "CNNs for Vision", "RNNs / LSTMs / Attention", "Regularization & Optimizers"],
+        "recommended_resource": "DeepLearning.AI Specialization / Fast.ai",
+        "project": "Chest X-ray Pneumonia classification using Transfer Learning (ResNet/MobileNet)",
+        "estimated_hours": 30,
+    },
+    "PyTorch": {
+        "stage": "Deep Learning Frameworks",
+        "priority": 3,
+        "topics": ["Tensors & Autograd", "Custom nn.Module & DataLoader", "Training Loops", "Pretrained Vision/NLP Models"],
+        "recommended_resource": "PyTorch Official 60-Minute Blitz",
+        "project": "Train and export an image classifier in PyTorch with live inference",
+        "estimated_hours": 20,
+    },
+    "TensorFlow": {
+        "stage": "Deep Learning Frameworks",
+        "priority": 3,
+        "topics": ["Keras Sequential & Functional API", "tf.data Pipelines", "Callbacks & TensorBoard", "Model Deployment"],
+        "recommended_resource": "TensorFlow Official Tutorials",
+        "project": "Handwritten digit / plant disease classifier exported to TFLite",
+        "estimated_hours": 20,
+    },
+    "Natural Language Processing": {
+        "stage": "Language Intelligence",
+        "priority": 3,
+        "topics": ["Text Cleaning & Tokenization", "TF-IDF & Word Embeddings", "NER & Classification", "Transformers"],
+        "recommended_resource": "Hugging Face NLP Course",
+        "project": "Automated Resume Screening & Job Matching Engine with Semantic Search",
+        "estimated_hours": 25,
+    },
+    "Transformers": {
+        "stage": "Modern Deep NLP",
+        "priority": 3,
+        "topics": ["Self-Attention Mechanism", "BERT / RoBERTa Encoders", "Fine-Tuning for Classification", "Tokenizers"],
+        "recommended_resource": "Hugging Face Transformers Course (Chapters 1-4)",
+        "project": "Fine-tune DistilBERT for IT job category classification",
+        "estimated_hours": 18,
+    },
+    "Hugging Face": {
+        "stage": "Applied Transformer Ecosystem",
+        "priority": 3,
+        "topics": ["Pipeline API", "AutoModel & AutoTokenizer", "Datasets Library", "Spaces Deployment"],
+        "recommended_resource": "Hugging Face Official Documentation",
+        "project": "Host an interactive NLP text-summarizer app on Hugging Face Spaces",
+        "estimated_hours": 12,
+    },
+    "Large Language Models": {
+        "stage": "Generative AI & LLMs",
+        "priority": 4,
+        "topics": ["Prompt Engineering", "RAG (Retrieval-Augmented Generation)", "Vector Databases", "Evaluation"],
+        "recommended_resource": "DeepLearning.AI Short Courses on LLMs",
+        "project": "Build a Q&A Chatbot over VTU/VVCE Syllabus PDFs using RAG",
+        "estimated_hours": 20,
+    },
+    "Generative AI": {
+        "stage": "Generative AI Applications",
+        "priority": 4,
+        "topics": ["LLM APIs & Structured Outputs", "Embeddings & Semantic Search", "Agentic Workflows", "Guardrails"],
+        "recommended_resource": "Google Gemini API Quickstart / DeepLearning.AI",
+        "project": "Create an AI Career Coach generating tailored interview mock questions",
+        "estimated_hours": 16,
+    },
+    "LangChain": {
+        "stage": "LLM Orchestration",
+        "priority": 4,
+        "topics": ["Prompt Templates & Chains", "Document Loaders & Splitters", "Retrievers & Memory", "Tool Calling"],
+        "recommended_resource": "LangChain Python Docs",
+        "project": "Build a multi-document resume comparison assistant using LangChain",
+        "estimated_hours": 14,
+    },
+    "Computer Vision": {
+        "stage": "Visual Perception Systems",
+        "priority": 3,
+        "topics": ["Image Filtering & Contours", "Object Detection (YOLO)", "Face Recognition", "Segmentation"],
+        "recommended_resource": "PyImageSearch / OpenCV Tutorials",
+        "project": "Automated Classroom Attendance System using Real-Time Face Detection",
+        "estimated_hours": 22,
+    },
+    "OpenCV": {
+        "stage": "Computer Vision Toolkit",
+        "priority": 3,
+        "topics": ["VideoCapture & Frame Processing", "Edge Detection & Thresholding", "Haar Cascades / DNN Module", "Calibration"],
+        "recommended_resource": "OpenCV-Python Official Tutorials",
+        "project": "Real-time traffic sign or helmet violation detector from video streams",
+        "estimated_hours": 14,
+    },
+    "Docker": {
+        "stage": "DevOps & Containerization",
+        "priority": 3,
+        "topics": ["Dockerfile & Multi-Stage Builds", "Docker Compose", "Container Networking & Volumes", "Docker Hub"],
+        "recommended_resource": "Docker for Beginners (TechWorld with Nana)",
+        "project": "Containerize your Streamlit Placement Analyzer with a clean Dockerfile",
+        "estimated_hours": 10,
+    },
+    "Kubernetes": {
+        "stage": "Container Orchestration",
+        "priority": 4,
+        "topics": ["Pods, Deployments & Services", "ConfigMaps & Secrets", "Horizontal Pod Autoscaling", "Minikube"],
+        "recommended_resource": "Kubernetes Official Interactive Tutorials",
+        "project": "Deploy a 2-tier Python API + DB workload locally on Minikube",
+        "estimated_hours": 16,
+    },
+    "CI/CD": {
+        "stage": "Automation & Release Engineering",
+        "priority": 3,
+        "topics": ["Automated Testing Pipelines", "GitHub Actions Workflows", "Linting & Security Checks", "Auto-Deployments"],
+        "recommended_resource": "GitHub Actions Quickstart Guide",
+        "project": "Add a GitHub Actions workflow that runs pytest on every git push",
+        "estimated_hours": 8,
+    },
+    "AWS": {
+        "stage": "Cloud Infrastructure",
+        "priority": 3,
+        "topics": ["EC2 & S3 Basics", "AWS Lambda & API Gateway", "IAM Roles & Security Groups", "Cloud Deployment"],
+        "recommended_resource": "AWS Cloud Practitioner Essentials",
+        "project": "Host a static portfolio on S3 and a serverless resume parser on AWS Lambda",
+        "estimated_hours": 15,
+    },
+    "Apache Spark": {
+        "stage": "Distributed Data Processing",
+        "priority": 3,
+        "topics": ["RDDs & Spark DataFrames", "Spark SQL", "Lazy Evaluation & Partitioning", "ETL Pipelines"],
+        "recommended_resource": "Databricks / Spark Official Quickstart",
+        "project": "Process 1M+ synthetic job postings using PySpark aggregations",
+        "estimated_hours": 18,
+    },
+    "PySpark": {
+        "stage": "Big Data Engineering with Python",
+        "priority": 3,
+        "topics": ["PySpark DataFrames & UDFs", "Window Aggregations", "Parquet Optimization", "Joins at Scale"],
+        "recommended_resource": "PySpark Official Docs",
+        "project": "Build a batch ETL job converting raw CSV logs into partitioned Parquet tables",
+        "estimated_hours": 15,
+    },
+    "Cybersecurity": {
+        "stage": "Security Engineering Foundations",
+        "priority": 2,
+        "topics": ["CIA Triad & Threat Modeling", "OWASP Top 10 Vulnerabilities", "Auth & Session Hardening", "Incident Analysis"],
+        "recommended_resource": "TryHackMe Pre-Security / OWASP Top 10",
+        "project": "Audit a sample web application for SQLi/XSS and document remediation patches",
+        "estimated_hours": 18,
+    },
+    "Embedded Systems": {
+        "stage": "Hardware-Software Co-Design",
+        "priority": 2,
+        "topics": ["GPIO, UART, SPI, I2C Protocols", "Interrupts & Timers", "Embedded C Optimization", "Memory-Mapped I/O"],
+        "recommended_resource": "FastBit Embedded Brain Academy / STM32 Docs",
+        "project": "Build a sensor-driven smart energy monitor with UART telemetry logging",
+        "estimated_hours": 22,
+    },
+    "IoT": {
+        "stage": "Connected Devices & Edge Telemetry",
+        "priority": 2,
+        "topics": ["MQTT & HTTP Protocols", "ESP32 / Raspberry Pi Integration", "Cloud Telemetry Dashboards", "Edge Security"],
+        "recommended_resource": "Random Nerd Tutorials (ESP32/IoT)",
+        "project": "Real-time Smart Campus Weather & Air Quality Monitor streamed to a dashboard",
+        "estimated_hours": 16,
+    },
+    "Verilog": {
+        "stage": "Digital Hardware & RTL Design",
+        "priority": 2,
+        "topics": ["Combinational & Sequential RTL", "Finite State Machines (FSM)", "Testbenches & Simulation", "Timing Constraints"],
+        "recommended_resource": "HDLBits Verilog Practice",
+        "project": "Design and simulate a UART Transmitter/Receiver in Verilog with testbenches",
+        "estimated_hours": 20,
+    },
 }
+
 
 def generate_learning_roadmap(missing_skills: List[str], target_role: str) -> List[Dict[str, Any]]:
     """
-    Generates an ordered step-by-step learning roadmap for missing skills.
+    Generate an ordered step-by-step learning roadmap for missing skills.
+    Prioritizes foundational skills before intermediate and advanced frameworks.
     """
     roadmap = []
-    
-    # Process each missing skill
     for skill in missing_skills:
         info = SKILL_ROADMAP_DATA.get(skill)
         if info:
-            roadmap.append({
-                "skill": skill,
-                "stage": info["stage"],
-                "priority": info["priority"],
-                "topics": info["topics"],
-                "resource": info["recommended_resource"],
-                "project": info["project"],
-                "estimated_hours": info["estimated_hours"]
-            })
+            roadmap.append(
+                {
+                    "skill": skill,
+                    "stage": info["stage"],
+                    "priority": info["priority"],
+                    "topics": info["topics"],
+                    "resource": info["recommended_resource"],
+                    "project": info["project"],
+                    "estimated_hours": info["estimated_hours"],
+                }
+            )
         else:
-            # Fallback for other skills
-            roadmap.append({
-                "skill": skill,
-                "stage": "Specialized Competency",
-                "priority": 3,
-                "topics": [f"{skill} Core Syntax & Patterns", f"{skill} Best Practices", f"Real-world application of {skill}"],
-                "resource": f"Official documentation and tutorials for {skill}",
-                "project": f"Build a practical mini-project integrating {skill} into your tech portfolio",
-                "estimated_hours": 12
-            })
-            
-    # Sort roadmap by priority order (Foundations -> Intermediate -> Advanced)
-    roadmap.sort(key=lambda x: x["priority"])
+            roadmap.append(
+                {
+                    "skill": skill,
+                    "stage": f"Role-Specific Competency ({target_role})",
+                    "priority": 3,
+                    "topics": [
+                        f"{skill} Core Concepts & Syntax",
+                        f"{skill} Industry Best Practices",
+                        f"Integrating {skill} in {target_role} workflows",
+                    ],
+                    "resource": f"Official documentation and hands-on tutorials for {skill}",
+                    "project": f"Build a practical mini-project applying {skill} for {target_role}",
+                    "estimated_hours": 12,
+                }
+            )
+
+    roadmap.sort(key=lambda x: (x["priority"], x["estimated_hours"]))
     return roadmap
